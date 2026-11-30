@@ -258,12 +258,12 @@ public class DefaultFavoriteService implements FavoriteService {
                 .add(isFavorite);
         if (isShare) {
             query = "INSERT INTO " + Mediacentre.FAVORITES_TABLE + " (signet_id, user_id, favorite) VALUES (?, ?, ?) " +
-                    "ON CONFLICT (signet_id, user_id) DO NOTHING" +
+                    "ON CONFLICT (signet_id, user_id) DO NOTHING " +
                     "RETURNING *";
         }
         else {
             query = "INSERT INTO " + Mediacentre.FAVORITES_TABLE + " (signet_id, user_id, favorite) VALUES (?, ?, ?) " +
-                    "ON CONFLICT (signet_id, user_id) DO UPDATE SET favorite = ?" +
+                    "ON CONFLICT (signet_id, user_id) DO UPDATE SET favorite = ? " +
                     "RETURNING *";
             params.add(isFavorite);
         }
