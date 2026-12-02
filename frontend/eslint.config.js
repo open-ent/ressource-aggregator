@@ -5,6 +5,11 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Chemin absolu du dossier frontend : typescript-eslint 8 refuse un tsconfigRootDir relatif (ex. "." échoue en CI).
+const racine = dirname(fileURLToPath(import.meta.url));
 
 export default [
   {
@@ -32,7 +37,7 @@ export default [
           jsx: true,
         },
         projectService: true,
-        tsconfigRootDir: ".",
+        tsconfigRootDir: racine,
       },
     },
     plugins: {
