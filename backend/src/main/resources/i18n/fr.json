@@ -363,5 +363,6 @@
   "push.notif.mediacentre.newResource": "Vous avez une nouvelle ressource épinglée.",
   "mediacentre.loading": "Chargement…",
   "mediacentre.error.load": "Impossible de charger les ressources pour le moment.",
+  "mediacentre.error.forbidden": "Vous n'avez pas le droit d'utiliser le Médiacentre avec ce compte. Demandez l'accès à l'administrateur de votre établissement.",
   "mediacentre.error.retry": "Réessayer"
 }

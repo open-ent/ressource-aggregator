@@ -90,7 +90,7 @@ export const TextbookPage: React.FC = () => {
               </h1>
             </div>
           </div>
-          <QueryStatus isLoading={status.isLoading} isError={!!status.error} onRetry={status.refetch} />
+          <QueryStatus isLoading={status.isLoading} isError={!!status.error} error={status.error} onRetry={status.refetch} />
           <div className={`med-search-page-content-body${status.isLoading || status.error ? " d-none" : ""}`}>
             {textbooksData && !textbooksData.length ? (
               <EmptyState

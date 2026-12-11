@@ -363,5 +363,6 @@
   "push.notif.mediacentre.newResource": "Vous avez une nouvelle ressource épinglée.",
   "mediacentre.loading": "Loading…",
   "mediacentre.error.load": "Unable to load the resources right now.",
+  "mediacentre.error.forbidden": "You do not have the right to use the Médiacentre with this account. Ask your school administrator for access.",
   "mediacentre.error.retry": "Try again"
 }
