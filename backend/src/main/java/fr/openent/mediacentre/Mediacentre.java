@@ -125,6 +125,10 @@ public class Mediacentre extends BaseServer {
             org.quartz.CronExpression amassExpr = new org.quartz.CronExpression(amassCronExpr);
             scheduleAmass(amassExpr, amassTask);
             log.info(String.format("[Mediacentre] amass cron scheduled: %s (sources=%d)", amassCronExpr, sources.size()));
+            // Le catalogue gratuit est léger et local : on l'indexe dès le démarrage (après un court délai pour laisser
+            // Mongo et la recherche s'initialiser) au lieu d'attendre le passage horaire, sinon il reste vide jusqu'à une heure.
+            sources.stream().filter(source -> source instanceof fr.openent.mediacentre.source.FreeResource).findFirst()
+                    .ifPresent(free -> vertx.setTimer(30000L, id -> free.amass()));
         } catch (ParseException e) {
             log.fatal("Unable to parse amass cron expression");
             return Future.failedFuture(e);
