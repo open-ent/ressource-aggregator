@@ -412,17 +412,19 @@ function FreeProvidersSection() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("mediacentre.admin.free.search.placeholder")}
           />
-          <ul className="list-unstyled mt-8">
+          <ul className="list-unstyled mt-8 d-flex flex-column align-items-start gap-4">
             {filterStructures(allStructures ?? [], search).map((s) => (
               <li key={s.id}>
-                <button
+                <Button
                   type="button"
-                  className={`btn btn-link ${picked?.id === s.id ? "fw-bold" : ""}`}
+                  size="sm"
+                  color="secondary"
+                  variant={picked?.id === s.id ? "filled" : "outline"}
                   onClick={() => setPicked({ id: s.id, name: s.name })}
                   data-admin-structure-option={s.id}
                 >
                   {s.name} {s.UAI ? `(${s.UAI})` : ""}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
