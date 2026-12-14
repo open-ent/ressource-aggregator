@@ -49,6 +49,12 @@ export const adminApi = emptySplitApi.injectEndpoints({
       query: (resourceId: string) => ({ url: `featured?idRessource=${encodeURIComponent(resourceId)}`, method: "DELETE" }),
       invalidatesTags: ["AdminChanged"],
     }),
+    // Tous les établissements (super-administrateur) : l'URL absolue court-circuite la base « /mediacentre/ ».
+    getAllStructures: builder.query<{ id: string; name: string; UAI?: string | null }[], void>({
+      query: () => `${window.location.origin}/directory/structure/admin/list`,
+      transformResponse: (rows: any[]) => rows.map((r) => ({ id: r.id, name: r.name, UAI: r.UAI })),
+      extraOptions: { surfaceErrors: true },
+    }),
     getFreeProviders: builder.query<{ provider: string; label: string; enabled: boolean }[], string>({
       query: (structureId) => `free/providers?structureId=${encodeURIComponent(structureId)}`,
       providesTags: ["AdminChanged"],
@@ -86,6 +92,7 @@ export const {
   useCreateFeaturedMutation,
   useDeleteFeaturedMutation,
   useReindexGarMutation,
+  useGetAllStructuresQuery,
   useGetFreeProvidersQuery,
   useSetFreeProviderMutation,
   useGetFreeCatalogueQuery,

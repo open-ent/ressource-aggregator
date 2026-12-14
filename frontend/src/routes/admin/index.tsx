@@ -13,6 +13,7 @@ import {
   useGetAdminFeaturedQuery,
   useGetAdminGlobalsQuery,
   useDeleteFreeResourceMutation,
+  useGetAllStructuresQuery,
   useGetFreeCatalogueQuery,
   useGetFreeProvidersQuery,
   useSaveFreeResourceMutation,
@@ -35,6 +36,7 @@ import {
 
 import { useSelectedStructureProvider } from "~/providers/SelectedStructureProvider";
 import { AdminTab, adminTabsFor } from "~/utils/adminAccess.util";
+import { filterStructures } from "~/utils/structureSearch.util";
 
 import "~/styles/page/search.scss";
 
@@ -375,7 +377,14 @@ function FeaturedSection() {
  */
 function FreeProvidersSection() {
   const { t } = useTranslation("mediacentre");
-  const { idSelectedStructure } = useSelectedStructureProvider();
+  const { user } = useUser();
+  const { idSelectedStructure: ownStructure } = useSelectedStructureProvider();
+  // Le super-administrateur n'a pas d'établissement de rattachement : il choisit lui-même, par nom ou UAI.
+  const isSuperAdmin = !!(user?.functions as Record<string, unknown> | undefined)?.SUPER_ADMIN;
+  const { data: allStructures } = useGetAllStructuresQuery(undefined, { skip: !isSuperAdmin });
+  const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
+  const [search, setSearch] = useState("");
+  const idSelectedStructure = isSuperAdmin ? picked?.id : ownStructure;
   const { data, isLoading, isError: failed } = useGetFreeProvidersQuery(idSelectedStructure ?? "", { skip: !idSelectedStructure });
   const [setProvider, { isLoading: saving }] = useSetFreeProviderMutation();
   const [message, setMessage] = useState<{ type: "success" | "danger"; text: string } | null>(null);
@@ -391,6 +400,35 @@ function FreeProvidersSection() {
         {t("mediacentre.admin.tab.free")}
       </h2>
       <p className="text-muted">{t("mediacentre.admin.free.hint")}</p>
+      {isSuperAdmin && (
+        <div className="mb-16" data-admin-structure-picker>
+          <label htmlFor="free-structure-search" className="form-label">
+            {t("mediacentre.admin.free.search")}
+          </label>
+          <input
+            id="free-structure-search"
+            className="form-control"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("mediacentre.admin.free.search.placeholder")}
+          />
+          <ul className="list-unstyled mt-8">
+            {filterStructures(allStructures ?? [], search).map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  className={`btn btn-link ${picked?.id === s.id ? "fw-bold" : ""}`}
+                  onClick={() => setPicked({ id: s.id, name: s.name })}
+                  data-admin-structure-option={s.id}
+                >
+                  {s.name} {s.UAI ? `(${s.UAI})` : ""}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {picked && <p data-admin-structure-picked>{t("mediacentre.admin.free.picked", { name: picked.name })}</p>}
+        </div>
+      )}
       {!idSelectedStructure && <Alert type="info">{t("mediacentre.admin.free.pick")}</Alert>}
       {message && <Alert type={message.type}>{message.text}</Alert>}
       {failed && <Alert type="danger">{t("mediacentre.admin.load.error")}</Alert>}
