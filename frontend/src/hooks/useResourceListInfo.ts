@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { GAR, GLOBAL, MOODLE, PMB, SIGNET } from "~/core/const/sources.const";
+import {
+  FREE,
+  GAR,
+  GLOBAL,
+  MOODLE,
+  PMB,
+  SIGNET,
+} from "~/core/const/sources.const";
 import { STRING } from "~/core/const/typescript.const";
 import { ExternalResource } from "~/model/ExternalResource.model";
 import { GlobalResource } from "~/model/GlobalResource.model";
@@ -38,8 +45,10 @@ const customStringSort = (a: string, b: string) =>
 
 const isTextbook = (resource: Resource) =>
   resource.source === GAR && (resource?.is_textbook ?? false);
+// Les ressources gratuites sont rangées avec les ressources externes : mêmes filtres, même liste.
 const isExternalResource = (resource: Resource) =>
-  resource.source === GAR && (!resource?.is_textbook ?? true);
+  resource.source === FREE ||
+  (resource.source === GAR && (!resource?.is_textbook ?? true));
 const isMoodle = (resource: Resource) => resource.source === MOODLE;
 const isSignet = (resource: Resource) => resource.source === SIGNET;
 const isGlobalResource = (resource: Resource) => resource.source === GLOBAL;

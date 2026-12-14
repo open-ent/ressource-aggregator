@@ -156,3 +156,15 @@
     opacity: 1;
   }
 }
+
+// Repère des ressources gratuites du catalogue, sous le type de la ressource.
+.med-free-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1b5e20;
+  background: #e8f5e9;
+}

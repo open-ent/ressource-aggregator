@@ -25,6 +25,10 @@ export interface SearchResource {
   structure_name?: string;
   structure_uai?: string;
   is_textbook?: boolean;
+  /** Ressource gratuite du catalogue (source FreeResource) et son fournisseur affiché. */
+  free?: boolean;
+  provider?: string;
+  provider_label?: string;
   is_pinned?: boolean;
   published?: boolean;
   rights?: [];

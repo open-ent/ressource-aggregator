@@ -36,6 +36,15 @@ export const adminApi = emptySplitApi.injectEndpoints({
       query: (resourceId: string) => ({ url: `featured?idRessource=${encodeURIComponent(resourceId)}`, method: "DELETE" }),
       invalidatesTags: ["AdminChanged"],
     }),
+    getFreeProviders: builder.query<{ provider: string; label: string; enabled: boolean }[], string>({
+      query: (structureId) => `free/providers?structureId=${encodeURIComponent(structureId)}`,
+      providesTags: ["AdminChanged"],
+      extraOptions: { surfaceErrors: true },
+    }),
+    setFreeProvider: builder.mutation<void, { structureId: string; provider: string; enabled: boolean }>({
+      query: (payload) => ({ url: "free/providers", method: "PUT", body: payload }),
+      invalidatesTags: ["AdminChanged"],
+    }),
     reindexGar: builder.mutation<{ status?: string; message?: string }, void>({
       query: () => ({ url: "gar/reindex", method: "POST" }),
     }),
@@ -51,4 +60,6 @@ export const {
   useCreateFeaturedMutation,
   useDeleteFeaturedMutation,
   useReindexGarMutation,
+  useGetFreeProvidersQuery,
+  useSetFreeProviderMutation,
 } = adminApi;

@@ -84,6 +84,8 @@ export const SearchCard: React.FC<SearchResourceProps> = ({
           return SearchCardTypeEnum.external_resources;
         case "fr.openent.mediacentre.source.PMB":
           return SearchCardTypeEnum.external_resources;
+        case "fr.openent.mediacentre.source.FreeResource":
+          return SearchCardTypeEnum.external_resources;
         default:
           return SearchCardTypeEnum.manuals;
       }
@@ -277,6 +279,13 @@ export const SearchCard: React.FC<SearchResourceProps> = ({
           <a href={newLink !== "/" ? newLink : "/"} target="_blank">
             <Card.Body space={"0"}>
               <SearchCardType type={type()} />
+              {searchResource.free && (
+                <span className="med-free-badge">
+                  {t("mediacentre.free.badge", {
+                    provider: searchResource.provider_label ?? "",
+                  })}
+                </span>
+              )}
               <Card.Title>{searchResource.title}</Card.Title>
               <SearchCardSubtitle
                 type={type()}

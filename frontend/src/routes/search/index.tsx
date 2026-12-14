@@ -45,6 +45,7 @@ export const Search: React.FC = () => {
         "fr.openent.mediacentre.source.Moodle",
         "fr.openent.mediacentre.source.Signet",
         "fr.openent.mediacentre.source.PMB",
+        "fr.openent.mediacentre.source.FreeResource",
       ],
     };
   };

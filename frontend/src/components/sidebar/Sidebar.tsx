@@ -11,6 +11,8 @@ import StarIcon from "@mui/icons-material/Star";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { adminTabsFor } from "~/utils/adminAccess.util";
+
 import { SidebarIcon } from "../sidebar-icon/SidebarIcon";
 
 interface SidebarProps {
@@ -28,7 +30,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sidebarRef = useRef<HTMLDivElement>(null);
   const { user } = useUser();
   // Administration du médiacentre : réservée au super-administrateur.
-  const isSuperAdmin = !!(user?.functions as Record<string, unknown> | undefined)?.SUPER_ADMIN;
+  // Le super-administrateur et le chef d'établissement (ADMIN_LOCAL) ont une entrée d'administration.
+  const canAdmin = adminTabsFor(user?.functions as Record<string, unknown> | undefined).length > 0;
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -82,7 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           name={`${t("mediacentre.sidebar.signets")}`}
           selected={location.pathname === "/signets"}
         />
-        {isSuperAdmin && (
+        {canAdmin && (
           <SidebarIcon
             action={() => navigate("/admin")}
             icon={<SettingsIcon />}

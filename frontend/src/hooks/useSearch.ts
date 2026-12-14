@@ -47,10 +47,16 @@ export const useSearch = (query: any, idSelectedStructure: string) => {
       const pmb = searchResult?.find(
         (result) => result?.data?.source == "fr.openent.mediacentre.source.PMB",
       );
+      const free = searchResult?.find(
+        (result) =>
+          result?.data?.source == "fr.openent.mediacentre.source.FreeResource",
+      );
       let signetResources = signets?.data?.resources || [];
       let moodleResources = moodle?.data?.resources || [];
       let garResources = gar?.data?.resources || [];
       let pmbResources = pmb?.data?.resources || [];
+      // Ressources gratuites : jamais épinglées (aucun identifiant stable côté épingle).
+      const freeResources = free?.data?.resources || [];
 
       // map with pins
       if (pins) {
@@ -93,6 +99,7 @@ export const useSearch = (query: any, idSelectedStructure: string) => {
         ...signetResources,
         ...moodleResources,
         ...pmbResources,
+        ...freeResources,
       ]);
     }
   }, [data, isLoading, favorites, pins]);

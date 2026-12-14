@@ -12,6 +12,8 @@ import {
   useDeleteGlobalMutation,
   useGetAdminFeaturedQuery,
   useGetAdminGlobalsQuery,
+  useGetFreeProvidersQuery,
+  useSetFreeProviderMutation,
   useReindexGarMutation,
   useUpdateGlobalMutation,
 } from "~/services/api/admin.service";
@@ -28,9 +30,12 @@ import {
   validateGlobalForm,
 } from "~/utils/adminResource.util";
 
+import { useSelectedStructureProvider } from "~/providers/SelectedStructureProvider";
+import { AdminTab, adminTabsFor } from "~/utils/adminAccess.util";
+
 import "~/styles/page/search.scss";
 
-type Tab = "globals" | "featured" | "gar";
+type Tab = AdminTab;
 
 const isError = (res: unknown): boolean => !!res && typeof res === "object" && "error" in (res as object);
 
@@ -41,8 +46,10 @@ const isError = (res: unknown): boolean => !!res && typeof res === "object" && "
 export const AdminPage: React.FC = () => {
   const { t } = useTranslation("mediacentre");
   const { user } = useUser();
-  const isSuperAdmin = !!(user?.functions as Record<string, unknown> | undefined)?.SUPER_ADMIN;
-  const [tab, setTab] = useState<Tab>("globals");
+  // Super-administrateur : tous les onglets ; chef d'établissement (ADMIN_LOCAL) : ressources gratuites seulement.
+  const tabs = adminTabsFor(user?.functions as Record<string, unknown> | undefined);
+  const [tab, setTab] = useState<Tab | null>(null);
+  const currentTab = tab && tabs.includes(tab) ? tab : tabs[0];
 
   return (
     <>
@@ -50,18 +57,18 @@ export const AdminPage: React.FC = () => {
       <div className="med-root-container">
         <div className="container py-24" style={{ maxWidth: 1100, marginLeft: 75 }}>
           <h1 className="h3">{t("mediacentre.admin.title")}</h1>
-          {!isSuperAdmin ? (
+          {tabs.length === 0 ? (
             <Alert type="warning">{t("mediacentre.admin.forbidden")}</Alert>
           ) : (
             <>
               <div className="d-flex gap-8 my-16" role="tablist">
-                {(["globals", "featured", "gar"] as const).map((id) => (
+                {tabs.map((id) => (
                   <button
                     key={id}
                     type="button"
                     role="tab"
-                    aria-selected={tab === id}
-                    className={`btn ${tab === id ? "btn-primary" : "btn-outline-primary"}`}
+                    aria-selected={currentTab === id}
+                    className={`btn ${currentTab === id ? "btn-primary" : "btn-outline-primary"}`}
                     onClick={() => setTab(id)}
                     data-admin-tab={id}
                   >
@@ -69,9 +76,10 @@ export const AdminPage: React.FC = () => {
                   </button>
                 ))}
               </div>
-              {tab === "globals" && <GlobalsSection />}
-              {tab === "featured" && <FeaturedSection />}
-              {tab === "gar" && <GarSection />}
+              {currentTab === "globals" && <GlobalsSection />}
+              {currentTab === "featured" && <FeaturedSection />}
+              {currentTab === "gar" && <GarSection />}
+              {currentTab === "free" && <FreeProvidersSection />}
             </>
           )}
         </div>
@@ -352,6 +360,53 @@ function FeaturedSection() {
             </tbody>
           </table>
         </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Ressources gratuites : un fournisseur est visible par défaut ; l'établissement choisi dans le sélecteur peut le masquer.
+ * Exemple : décocher « Lumni Enseignement » le retire des recherches des usagers de cet établissement seulement.
+ */
+function FreeProvidersSection() {
+  const { t } = useTranslation("mediacentre");
+  const { idSelectedStructure } = useSelectedStructureProvider();
+  const { data, isLoading, isError: failed } = useGetFreeProvidersQuery(idSelectedStructure ?? "", { skip: !idSelectedStructure });
+  const [setProvider, { isLoading: saving }] = useSetFreeProviderMutation();
+  const [message, setMessage] = useState<{ type: "success" | "danger"; text: string } | null>(null);
+
+  const toggle = async (provider: string, enabled: boolean) => {
+    const res = await setProvider({ structureId: idSelectedStructure as string, provider, enabled });
+    setMessage(isError(res) ? { type: "danger", text: t("mediacentre.admin.save.error") } : { type: "success", text: t("mediacentre.admin.free.saved") });
+  };
+
+  return (
+    <section aria-labelledby="admin-free">
+      <h2 id="admin-free" className="h5">
+        {t("mediacentre.admin.tab.free")}
+      </h2>
+      <p className="text-muted">{t("mediacentre.admin.free.hint")}</p>
+      {!idSelectedStructure && <Alert type="info">{t("mediacentre.admin.free.pick")}</Alert>}
+      {message && <Alert type={message.type}>{message.text}</Alert>}
+      {failed && <Alert type="danger">{t("mediacentre.admin.load.error")}</Alert>}
+      {isLoading ? null : (
+        <ul className="list-unstyled" data-admin-free-providers>
+          {(data ?? []).map((p) => (
+            <li key={p.provider} className="mb-8">
+              <label className="d-flex align-items-center gap-8">
+                <input
+                  type="checkbox"
+                  checked={p.enabled}
+                  disabled={saving}
+                  onChange={(e) => toggle(p.provider, e.target.checked)}
+                  data-admin-free-provider={p.provider}
+                />
+                <span>{p.label}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
