@@ -1,0 +1,117 @@
+package fr.openent.mediacentre.source;
+
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import org.entcore.common.user.UserInfos;
+import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class FreeResourceTest {
+
+    private static JsonObject disabled(String structure, String provider) {
+        return new JsonObject().put("structureId", structure).put("provider", provider).put("enabled", false);
+    }
+
+    @Test
+    public void hiddenOnlyWhenDisabledInEveryStructureOfTheUser() {
+        List<JsonObject> rows = Arrays.asList(disabled("A", "lumni"), disabled("A", "eduscol"), disabled("B", "eduscol"));
+        Set<String> hidden = FreeProviderRules.hiddenProviders(Arrays.asList("A", "B"), rows);
+        // Lumni n'est masqué qu'en A : un usager de A et B le voit encore. Éduscol est masqué dans les deux.
+        assertEquals(Collections.singleton("eduscol"), hidden);
+    }
+
+    @Test
+    public void everythingVisibleByDefault() {
+        assertTrue(FreeProviderRules.hiddenProviders(Arrays.asList("A"), Collections.emptyList()).isEmpty());
+        assertTrue(FreeProviderRules.hiddenProviders(Collections.emptyList(), Arrays.asList(disabled("A", "lumni"))).isEmpty());
+        assertTrue(FreeProviderRules.hiddenProviders(null, null).isEmpty());
+    }
+
+    @Test
+    public void anEnabledRowNeverHides() {
+        JsonObject enabled = new JsonObject().put("structureId", "A").put("provider", "lumni").put("enabled", true);
+        assertTrue(FreeProviderRules.hiddenProviders(Arrays.asList("A"), Arrays.asList(enabled)).isEmpty());
+    }
+
+    @Test
+    public void keepVisibleRemovesHiddenProvidersOnly() {
+        JsonArray resources = new JsonArray()
+                .add(new JsonObject().put("id", "1").put("provider", "lumni"))
+                .add(new JsonObject().put("id", "2").put("provider", "eduscol"))
+                .add(new JsonObject().put("id", "3"));
+        JsonArray visible = FreeProviderRules.keepVisible(resources, Collections.singleton("lumni"));
+        assertEquals(2, visible.size());
+        assertEquals("2", visible.getJsonObject(0).getString("id"));
+        assertEquals("3", visible.getJsonObject(1).getString("id"));
+    }
+
+    private static UserInfos userWith(String function, String... scope) {
+        UserInfos user = new UserInfos();
+        UserInfos.Function f = new UserInfos.Function();
+        f.setScope(Arrays.asList(scope));
+        Map<String, UserInfos.Function> functions = new HashMap<>();
+        functions.put(function, f);
+        user.setFunctions(functions);
+        return user;
+    }
+
+    @Test
+    public void adminLocalManagesOnlyItsOwnStructures() {
+        UserInfos chef = userWith("ADMIN_LOCAL", "S1");
+        assertTrue(FreeProviderRules.canManage(chef, "S1"));
+        assertFalse(FreeProviderRules.canManage(chef, "S2"));
+    }
+
+    @Test
+    public void superAdminManagesAnyStructure() {
+        assertTrue(FreeProviderRules.canManage(userWith("SUPER_ADMIN"), "S2"));
+    }
+
+    @Test
+    public void otherProfilesCannotManage() {
+        assertFalse(FreeProviderRules.canManage(new UserInfos(), "S1"));
+        assertFalse(FreeProviderRules.canManage(userWith("ADMIN_LOCAL", "S1"), null));
+        assertFalse(FreeProviderRules.canManage(null, "S1"));
+    }
+
+    @Test
+    public void bundledCatalogueIsValidAndExposesProviders() {
+        FreeCatalogue catalogue = FreeCatalogue.load();
+        assertFalse(catalogue.resources().isEmpty());
+        Map<String, String> providers = catalogue.providers();
+        assertTrue(providers.containsKey("lumni"));
+        assertEquals("Éduscol", providers.get("eduscol"));
+        catalogue.resources().forEach(r -> assertTrue(r.getString("link").startsWith("https://")));
+    }
+
+    @Test
+    public void catalogueDropsEntriesWithoutIdLinkOrProvider() {
+        JsonArray entries = new JsonArray()
+                .add(new JsonObject().put("id", "ok").put("link", "https://exemple.fr").put("provider", "p"))
+                .add(new JsonObject().put("link", "https://exemple.fr").put("provider", "p"))
+                .add(new JsonObject().put("id", "x").put("provider", "p"))
+                .add(new JsonObject().put("id", "y").put("link", "https://exemple.fr"));
+        assertEquals(1, new FreeCatalogue(entries).resources().size());
+    }
+
+    @Test
+    public void formatMarksTheResourceAsFreeWithItsProvider() {
+        JsonObject entry = new JsonObject().put("id", "eduscol").put("title", "Éduscol").put("link", "https://eduscol.education.fr")
+                .put("provider", "eduscol").put("providerLabel", "Éduscol");
+        JsonObject formatted = new FreeResource().format(entry);
+        assertEquals(true, formatted.getBoolean("free"));
+        assertEquals("eduscol", formatted.getString("provider"));
+        assertEquals("Éduscol", formatted.getJsonArray("editors").getString(0));
+        assertEquals(FreeResource.class.getName(), formatted.getString("source"));
+    }
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "lumni-enseignement",
+    "provider": "lumni",
+    "providerLabel": "Lumni Enseignement",
+    "title": "Lumni Enseignement — ressources pour enseigner et apprendre",
+    "link": "https://enseignants.lumni.fr",
+    "description": "Service public gratuit proposant des ressources pédagogiques pour le premier et le second degré, issues de grands établissements culturels et scientifiques.",
+    "levels": [],
+    "disciplines": [],
+    "document_types": ["Portail de ressources"]
+  },
+  {
+    "id": "eduscol",
+    "provider": "eduscol",
+    "providerLabel": "Éduscol",
+    "title": "Éduscol — ressources pour la classe",
+    "link": "https://eduscol.education.fr",
+    "description": "Portail du ministère de l'Éducation nationale : programmes, ressources d'accompagnement et outils pour la classe.",
+    "levels": [],
+    "disciplines": [],
+    "document_types": ["Portail de ressources"]
+  },
+  {
+    "id": "canope",
+    "provider": "canope",
+    "providerLabel": "Réseau Canopé",
+    "title": "Réseau Canopé — ressources pédagogiques",
+    "link": "https://www.reseau-canope.fr",
+    "description": "Opérateur public de l'Éducation nationale : ressources, formations et services pour les enseignants.",
+    "levels": [],
+    "disciplines": [],
+    "document_types": ["Portail de ressources"]
+  }
+]

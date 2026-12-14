@@ -8,4 +8,5 @@ public class SourceConstant {
     public static final String GAR = ROUTE + ".source.GAR";
     public static final String PMB = ROUTE + ".source.PMB";
     public static final String GLOBAL = ROUTE + ".source.GlobalResource";
+    public static final String FREE = ROUTE + ".source.FreeResource";
 }

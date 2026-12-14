@@ -8,7 +8,8 @@ public enum SourceEnum {
     MOODLE(SourceConstant.MOODLE),
     GAR(SourceConstant.GAR),
     PMB(SourceConstant.PMB),
-    GLOBAL(SourceConstant.GLOBAL);
+    GLOBAL(SourceConstant.GLOBAL),
+    FREE(SourceConstant.FREE);
 
     private final String source;
 

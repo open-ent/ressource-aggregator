@@ -27,7 +27,8 @@
       "fr.openent.mediacentre.source.GAR": true,
       "fr.openent.mediacentre.source.Moodle": {{ mediacentreSourceMoodle | default('false') }},
 	    "fr.openent.mediacentre.source.Signet": true,
-      "fr.openent.mediacentre.source.PMB": false
+      "fr.openent.mediacentre.source.PMB": false,
+      "fr.openent.mediacentre.source.FreeResource": {{ mediacentreSourceFree | default('true') }}
     },
     "textbook_typology": ["MAN"],
   	"whitelist-sources": {{ mediacentreWhitelist | default('[]') }},

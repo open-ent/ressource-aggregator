@@ -105,6 +105,7 @@ public class Mediacentre extends BaseServer {
         addController(new SearchController(eb, sources));
         addController(new TextBooksController(eb, sources));
         addController(new GlobalResourceController(eb));
+        addController(new FreeResourceController(eb));
         addController(new PinsController(eb, sources, securedActions, timelineHelper));
         addController(signetController);
 
