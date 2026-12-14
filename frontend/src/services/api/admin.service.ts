@@ -4,6 +4,19 @@ import { emptySplitApi } from "./emptySplitApi.service";
  * Administration (super-administrateur) : ressources globales, ressources mises en avant, réindexation GAR.
  * Les lectures remontent leurs échecs : une liste vide ne doit pas masquer une panne.
  */
+/** Ressource gratuite du catalogue ; « builtin » = livrée avec le module (non supprimable). */
+export interface FreeCatalogueEntry {
+  id: string;
+  provider: string;
+  providerLabel: string;
+  title: string;
+  link: string;
+  description?: string;
+  levels?: string[];
+  disciplines?: string[];
+  builtin?: boolean;
+}
+
 export const adminApi = emptySplitApi.injectEndpoints({
   endpoints: (builder) => ({
     getAdminGlobals: builder.query<any[], void>({
@@ -45,6 +58,19 @@ export const adminApi = emptySplitApi.injectEndpoints({
       query: (payload) => ({ url: "free/providers", method: "PUT", body: payload }),
       invalidatesTags: ["AdminChanged"],
     }),
+    getFreeCatalogue: builder.query<FreeCatalogueEntry[], void>({
+      query: () => "free/catalogue",
+      providesTags: ["AdminChanged"],
+      extraOptions: { surfaceErrors: true },
+    }),
+    saveFreeResource: builder.mutation<FreeCatalogueEntry, Partial<FreeCatalogueEntry>>({
+      query: (payload) => ({ url: "free/catalogue", method: "POST", body: payload }),
+      invalidatesTags: ["AdminChanged"],
+    }),
+    deleteFreeResource: builder.mutation<void, string>({
+      query: (id) => ({ url: `free/catalogue/${encodeURIComponent(id)}`, method: "DELETE" }),
+      invalidatesTags: ["AdminChanged"],
+    }),
     reindexGar: builder.mutation<{ status?: string; message?: string }, void>({
       query: () => ({ url: "gar/reindex", method: "POST" }),
     }),
@@ -62,4 +88,7 @@ export const {
   useReindexGarMutation,
   useGetFreeProvidersQuery,
   useSetFreeProviderMutation,
+  useGetFreeCatalogueQuery,
+  useSaveFreeResourceMutation,
+  useDeleteFreeResourceMutation,
 } = adminApi;

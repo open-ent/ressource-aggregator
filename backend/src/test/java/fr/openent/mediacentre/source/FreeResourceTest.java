@@ -114,4 +114,43 @@ public class FreeResourceTest {
         assertEquals("Éduscol", formatted.getJsonArray("editors").getString(0));
         assertEquals(FreeResource.class.getName(), formatted.getString("source"));
     }
+
+    @Test
+    public void normalizeBuildsCustomEntryWithSlugProviderAndGeneratedId() {
+        JsonObject entry = FreeCatalogue.normalize(new JsonObject()
+                .put("title", " Fiches de maths ").put("link", "https://exemple.fr/fiches")
+                .put("providerLabel", "Réseau Éditeur Libre").put("levels", new JsonArray().add("6e").add(" ")));
+        assertEquals("reseau-editeur-libre", entry.getString("provider"));
+        assertEquals("Fiches de maths", entry.getString("title"));
+        assertTrue(entry.getString("id").startsWith(FreeCatalogue.CUSTOM_PREFIX));
+        // Les valeurs vides sont écartées de la liste des niveaux.
+        assertEquals(1, entry.getJsonArray("levels").size());
+    }
+
+    @Test
+    public void normalizeRejectsUnusableEntries() {
+        JsonObject ok = new JsonObject().put("title", "T").put("link", "https://x.fr").put("providerLabel", "P");
+        assertTrue(FreeCatalogue.normalize(ok.copy()) != null);
+        assertEquals(null, FreeCatalogue.normalize(ok.copy().put("link", "javascript:alert(1)")));
+        assertEquals(null, FreeCatalogue.normalize(ok.copy().put("title", " ")));
+        assertEquals(null, FreeCatalogue.normalize(ok.copy().put("providerLabel", "")));
+        assertEquals(null, FreeCatalogue.normalize(null));
+    }
+
+    @Test
+    public void normalizeKeepsAnExistingCustomIdButNeverAdoptsABuiltinId() {
+        JsonObject base = new JsonObject().put("title", "T").put("link", "https://x.fr").put("providerLabel", "P");
+        assertEquals("custom-abc", FreeCatalogue.normalize(base.copy().put("id", "custom-abc")).getString("id"));
+        // Un identifiant du fichier livré (ex. « eduscol ») ne peut pas être écrasé : un nouvel identifiant est généré.
+        assertFalse("eduscol".equals(FreeCatalogue.normalize(base.copy().put("id", "eduscol")).getString("id")));
+    }
+
+    @Test
+    public void loadWithMergesCustomResourcesAndTheirProviders() {
+        JsonObject custom = FreeCatalogue.normalize(new JsonObject().put("title", "T")
+                .put("link", "https://x.fr").put("providerLabel", "Mon Éditeur"));
+        FreeCatalogue catalogue = FreeCatalogue.loadWith(Collections.singletonList(custom));
+        assertEquals("Mon Éditeur", catalogue.providers().get("mon-editeur"));
+        assertTrue(catalogue.providers().containsKey("eduscol"));
+    }
 }

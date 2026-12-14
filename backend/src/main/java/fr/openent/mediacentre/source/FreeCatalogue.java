@@ -18,6 +18,8 @@ import java.util.Map;
  */
 public class FreeCatalogue {
     public static final String RESOURCE_FILE = "free-resources.json";
+    /** Préfixe des identifiants des ressources ajoutées par le super-administrateur (les autres sont livrées avec le module). */
+    public static final String CUSTOM_PREFIX = "custom-";
 
     private final List<JsonObject> resources;
 
@@ -43,6 +45,63 @@ public class FreeCatalogue {
         } catch (IOException | RuntimeException e) {
             return new FreeCatalogue(new JsonArray());
         }
+    }
+
+    /**
+     * Valide et normalise une ressource saisie par le super-administrateur ; {@code null} si elle est inutilisable.
+     * Exemple : {@code {"title":"Fiches", "link":"https://x.fr", "providerLabel":"Mon Éditeur"}} devient une entrée de
+     * fournisseur « mon-editeur » avec un identifiant « custom-… » généré. Seuls les liens http(s) sont acceptés.
+     */
+    public static JsonObject normalize(JsonObject input) {
+        if (input == null) return null;
+        String title = trim(input.getString("title"));
+        String link = trim(input.getString("link"));
+        String label = trim(input.getString("providerLabel"));
+        if (title.isEmpty() || label.isEmpty() || !(link.startsWith("https://") || link.startsWith("http://"))) return null;
+        String provider = trim(input.getString("provider"));
+        if (provider.isEmpty()) provider = slug(label);
+        if (provider.isEmpty()) return null;
+        String id = trim(input.getString("id"));
+        if (!id.startsWith(CUSTOM_PREFIX)) id = CUSTOM_PREFIX + java.util.UUID.randomUUID();
+        return new JsonObject()
+                .put("id", id)
+                .put("provider", provider)
+                .put("providerLabel", label)
+                .put("title", title)
+                .put("link", link)
+                .put("description", trim(input.getString("description")))
+                .put("levels", strings(input.getValue("levels")))
+                .put("disciplines", strings(input.getValue("disciplines")))
+                .put("document_types", strings(input.getValue("document_types")));
+    }
+
+    /** Code de fournisseur sans accent ni espace. Exemple : « Réseau Canopé » → « reseau-canope ». */
+    public static String slug(String label) {
+        String plain = java.text.Normalizer.normalize(label == null ? "" : label, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT);
+        return plain.replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
+    }
+
+    private static JsonArray strings(Object value) {
+        JsonArray result = new JsonArray();
+        if (value instanceof JsonArray) {
+            for (Object item : (JsonArray) value) {
+                if (item instanceof String && !((String) item).trim().isEmpty()) result.add(((String) item).trim());
+            }
+        }
+        return result;
+    }
+
+    private static String trim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    /** Catalogue livré avec le module complété des ressources ajoutées par le super-administrateur. */
+    public static FreeCatalogue loadWith(List<JsonObject> custom) {
+        JsonArray entries = new JsonArray();
+        load().resources().forEach(entries::add);
+        if (custom != null) custom.forEach(entries::add);
+        return new FreeCatalogue(entries);
     }
 
     public List<JsonObject> resources() {

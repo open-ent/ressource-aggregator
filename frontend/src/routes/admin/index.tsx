@@ -12,7 +12,10 @@ import {
   useDeleteGlobalMutation,
   useGetAdminFeaturedQuery,
   useGetAdminGlobalsQuery,
+  useDeleteFreeResourceMutation,
+  useGetFreeCatalogueQuery,
   useGetFreeProvidersQuery,
+  useSaveFreeResourceMutation,
   useSetFreeProviderMutation,
   useReindexGarMutation,
   useUpdateGlobalMutation,
@@ -80,6 +83,7 @@ export const AdminPage: React.FC = () => {
               {currentTab === "featured" && <FeaturedSection />}
               {currentTab === "gar" && <GarSection />}
               {currentTab === "free" && <FreeProvidersSection />}
+              {currentTab === "catalogue" && <FreeCatalogueSection />}
             </>
           )}
         </div>
@@ -404,6 +408,97 @@ function FreeProvidersSection() {
                 />
                 <span>{p.label}</span>
               </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+const EMPTY_FREE_FORM = { title: "", link: "", providerLabel: "", description: "", levels: "", disciplines: "" };
+const splitList = (text: string): string[] => text.split(",").map((v) => v.trim()).filter(Boolean);
+
+/**
+ * Catalogue des ressources gratuites (super-administrateur) : ajout et suppression sans redéploiement.
+ * Exemple : ajouter « Fiches de calcul mental » chez « Mon Éditeur » la rend recherchable aussitôt.
+ */
+function FreeCatalogueSection() {
+  const { t } = useTranslation("mediacentre");
+  const { data, isLoading, isError: failed } = useGetFreeCatalogueQuery();
+  const [save, { isLoading: saving }] = useSaveFreeResourceMutation();
+  const [remove] = useDeleteFreeResourceMutation();
+  const [form, setForm] = useState(EMPTY_FREE_FORM);
+  const [message, setMessage] = useState<{ type: "success" | "danger"; text: string } | null>(null);
+
+  const valid = form.title.trim() && form.providerLabel.trim() && /^https?:\/\//.test(form.link.trim());
+
+  const submit = async () => {
+    if (!valid) {
+      setMessage({ type: "danger", text: t("mediacentre.admin.catalogue.invalid") });
+      return;
+    }
+    const res = await save({
+      title: form.title,
+      link: form.link,
+      providerLabel: form.providerLabel,
+      description: form.description,
+      levels: splitList(form.levels),
+      disciplines: splitList(form.disciplines),
+    });
+    if (isError(res)) {
+      setMessage({ type: "danger", text: t("mediacentre.admin.save.error") });
+    } else {
+      setForm(EMPTY_FREE_FORM);
+      setMessage({ type: "success", text: t("mediacentre.admin.catalogue.saved") });
+    }
+  };
+
+  const field = (key: keyof typeof EMPTY_FREE_FORM, label: string) => (
+    <div className="mb-8">
+      <label htmlFor={`cat-${key}`} className="form-label">
+        {label}
+      </label>
+      <input id={`cat-${key}`} className="form-control" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+    </div>
+  );
+
+  return (
+    <section aria-labelledby="admin-catalogue">
+      <h2 id="admin-catalogue" className="h5">
+        {t("mediacentre.admin.tab.catalogue")}
+      </h2>
+      <p className="text-muted">{t("mediacentre.admin.catalogue.hint")}</p>
+      {message && <Alert type={message.type}>{message.text}</Alert>}
+      {failed && <Alert type="danger">{t("mediacentre.admin.load.error")}</Alert>}
+      <div className="mb-16" data-admin-catalogue-form>
+        {field("title", t("mediacentre.admin.catalogue.title"))}
+        {field("link", t("mediacentre.admin.catalogue.link"))}
+        {field("providerLabel", t("mediacentre.admin.catalogue.provider"))}
+        {field("description", t("mediacentre.admin.catalogue.description"))}
+        {field("levels", t("mediacentre.admin.catalogue.levels"))}
+        {field("disciplines", t("mediacentre.admin.catalogue.disciplines"))}
+        <Button type="button" color="primary" variant="filled" onClick={submit} disabled={saving} data-admin-catalogue-add>
+          {t("mediacentre.admin.catalogue.add")}
+        </Button>
+      </div>
+      {isLoading ? null : (
+        <ul className="list-unstyled" data-admin-catalogue-list>
+          {(data ?? []).map((r) => (
+            <li key={r.id} className="mb-8 d-flex align-items-center gap-8" data-admin-catalogue-item={r.id}>
+              <span>
+                <strong>{r.title}</strong> — {r.providerLabel}{" "}
+                <a href={r.link} target="_blank" rel="noopener noreferrer">
+                  {r.link}
+                </a>
+              </span>
+              {r.builtin ? (
+                <span className="text-muted">{t("mediacentre.admin.catalogue.builtin")}</span>
+              ) : (
+                <Button type="button" size="sm" color="danger" variant="outline" onClick={() => remove(r.id)} data-admin-catalogue-delete>
+                  {t("mediacentre.admin.catalogue.delete")}
+                </Button>
+              )}
             </li>
           ))}
         </ul>
