@@ -153,4 +153,19 @@ public class FreeResourceTest {
         assertEquals("Mon Éditeur", catalogue.providers().get("mon-editeur"));
         assertTrue(catalogue.providers().containsKey("eduscol"));
     }
+
+    @Test
+    public void i18nPlaceholdersUseTheDoubleBracketSyntax() throws Exception {
+        // Le front de ce module interpole « [[nom]] » ; « {{nom}} » s'afficherait tel quel à l'écran.
+        for (String lang : new String[]{"fr", "en"}) {
+            try (java.io.InputStream in = getClass().getClassLoader().getResourceAsStream("i18n/" + lang + ".json")) {
+                JsonObject json = new JsonObject(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                for (String key : json.fieldNames()) {
+                    if (key.startsWith("mediacentre.free.") || key.startsWith("mediacentre.admin.catalogue.")) {
+                        assertFalse(key + " (" + lang + ")", json.getString(key).contains("{{"));
+                    }
+                }
+            }
+        }
+    }
 }

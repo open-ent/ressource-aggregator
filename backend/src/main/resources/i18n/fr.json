@@ -199,7 +199,7 @@
   "mediacentre.admin.catalogue.builtin": "Livrée avec le module",
   "mediacentre.admin.catalogue.invalid": "Titre, fournisseur et adresse https:// sont obligatoires.",
   "mediacentre.admin.catalogue.saved": "Ressource enregistrée.",
-  "mediacentre.free.badge": "Ressource gratuite — {{provider}}",
+  "mediacentre.free.badge": "Ressource gratuite — [[provider]]",
   "mediacentre.admin.global.hint": "Une ressource globale s'affiche pour tous les usagers des profils choisis, sans passer par le GAR.",
   "mediacentre.admin.global.add": "Ajouter une ressource globale",
   "mediacentre.admin.global.edit": "Modifier la ressource globale",

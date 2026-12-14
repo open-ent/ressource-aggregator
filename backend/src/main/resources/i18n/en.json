@@ -199,7 +199,7 @@
   "mediacentre.admin.catalogue.builtin": "Shipped with the module",
   "mediacentre.admin.catalogue.invalid": "Title, provider and an https:// link are required.",
   "mediacentre.admin.catalogue.saved": "Resource saved.",
-  "mediacentre.free.badge": "Free resource — {{provider}}",
+  "mediacentre.free.badge": "Free resource — [[provider]]",
   "mediacentre.admin.global.hint": "A global resource is shown to all users of the chosen profiles, without going through GAR.",
   "mediacentre.admin.global.add": "Add a global resource",
   "mediacentre.admin.global.edit": "Edit the global resource",
