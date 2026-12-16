@@ -54,4 +54,30 @@ public class DefaultSignetServiceTest {
 
         async.awaitSuccess(10000);
     }
+
+    /**
+     * Un signet dont on est propriétaire doit être listé même sans ligne de favori : la condition
+     * « f.user_id = ? AND s.owner_id = ? » le masquait. Exemple : un signet publié sans favori ni
+     * partage restait absent de « Mes signets ».
+     */
+    @Test
+    public void testListeLesSignetsDuProprietaireSansFavori(TestContext ctx) {
+        Async async = ctx.async();
+        UserInfos user = new UserInfos();
+        user.setUserId("50251834-1745-4fb9-a3ad-cc034438c688");
+        final java.util.List<String> groupes = java.util.Arrays.asList(user.getUserId(), "groupe-1");
+
+        vertx.eventBus().consumer(MEDIACENTRE_ADDRESS, message -> {
+            JsonObject body = (JsonObject) message.body();
+            String statement = body.getString(STATEMENT);
+            ctx.assertTrue(statement.contains("WHERE s.owner_id = ? OR (ss.member_id IN"));
+            ctx.assertFalse(statement.contains("f.user_id = ? AND s.owner_id"));
+            long marques = statement.chars().filter(c -> c == '?').count();
+            ctx.assertEquals((int) marques, body.getJsonArray(VALUES).size());
+            async.complete();
+        });
+
+        defaultSignetService.list(groupes, user);
+        async.awaitSuccess(10000);
+    }
 }
