@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { Button, Image, Modal } from "@open-ent/react";
+import { Button, Checkbox, Image, Modal } from "@open-ent/react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Pagination } from "swiper/modules";
@@ -17,6 +17,9 @@ export const ModalExplorer: React.FC<ModalExplorerProps> = () => {
   const { t } = useTranslation("mediacentre");
   const [swiperInstance, setSwiperInstance] = useState<any>();
   const [swiperProgress, setSwiperprogress] = useState<number>(0);
+  // Case « Ne plus afficher » : cochée, « Plus tard » et la croix enregistrent la préférence,
+  // sinon la fenêtre reviendrait à chaque ouverture (seul « Fermer », à la 3e page, l'enregistrait).
+  const [nePlusAfficher, setNePlusAfficher] = useState<boolean>(false);
   const { isOpen, isOnboarding, setIsOpen, handleSavePreference } =
     useOnboardingModal(PREF_EXPLORER_MODAL);
   const items = [
@@ -36,6 +39,14 @@ export const ModalExplorer: React.FC<ModalExplorerProps> = () => {
       text: t("mediacentre.modal.explorer.screen3.text"),
     },
   ];
+  const fermer = () => {
+    if (nePlusAfficher) {
+      handleSavePreference();
+      return;
+    }
+    setIsOpen(false);
+  };
+
   useEffect(() => {
     const link = document.createElement("link");
     link.href = "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css";
@@ -56,9 +67,9 @@ export const ModalExplorer: React.FC<ModalExplorerProps> = () => {
           size="md"
           isOpen={isOpen}
           focusId="nextButtonId"
-          onModalClose={() => setIsOpen(false)}
+          onModalClose={fermer}
         >
-          <Modal.Header onModalClose={() => setIsOpen(false)}>
+          <Modal.Header onModalClose={fermer}>
             {t("mediacentre.modal.explorer.title")}
           </Modal.Header>
           <Modal.Body>
@@ -93,11 +104,18 @@ export const ModalExplorer: React.FC<ModalExplorerProps> = () => {
             </Swiper>
           </Modal.Body>
           <Modal.Footer>
+            <Checkbox
+              className="me-auto"
+              label={t("mediacentre.modal.explorer.never")}
+              checked={nePlusAfficher}
+              onChange={() => setNePlusAfficher(!nePlusAfficher)}
+              data-testid="onboarding-ne-plus-afficher"
+            />
             <Button
               type="button"
               color="tertiary"
               variant="ghost"
-              onClick={() => setIsOpen(false)}
+              onClick={fermer}
             >
               {t("mediacentre.modal.explorer.trash.later")}
             </Button>

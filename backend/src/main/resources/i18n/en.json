@@ -278,6 +278,7 @@
   "mediacentre.modal.explorer.prev": "Retour",
   "mediacentre.modal.explorer.next": "Suivant",
   "mediacentre.modal.explorer.trash.later": "Plus tard",
+  "mediacentre.modal.explorer.never": "Ne plus afficher ce message",
   "mediacentre.modal.explorer.close": "Fermer",
 
   "mediacentre.modal.explorer.screen1.alt": "Image écran 1",
